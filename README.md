@@ -16,7 +16,7 @@ The module is published in both [Terraform](https://registry.terraform.io/module
 ```terraform
 module "cloudflare_dns" {
   source  = "langburd/dns-zone/cloudflare"
-  version = "~> 1.0"
+  version = "~> 2.0"
 
   # Path to your YAML configuration file
   zones_file = "./zones.yaml"
@@ -42,6 +42,7 @@ dns_zones:
           ttl: 600
       CNAME:
         - name: www
+          key: some-example-domain.com/CNAME/www
           content: some-example-domain.com
           proxied: true
           ttl: 1
@@ -63,19 +64,61 @@ dns_zones:
           content: MS=ms18454532
 ```
 
+### Record fields
+
+| Field | Required | Description |
+|-------|:--------:|-------------|
+| `name` | yes | Record name: relative to the zone (`www`), `@` for the zone apex, or fully qualified. The module always sends the fully qualified name, which is what Cloudflare stores. |
+| `content` | yes | Record content. |
+| `comment` | no | Free-text comment. |
+| `priority` | no | Priority, for MX records. |
+| `proxied` | no | Whether the record is proxied by Cloudflare. A proxied record always uses TTL `1` (automatic). |
+| `ttl` | no | TTL in seconds. Falls back to the zone's `default_ttl`, then to `1` (automatic). |
+| `key` | no | Unique identifier of the record across the whole file. When set, it is the record's state address (`dns_records["<key>"]`), so changing `content` is an in-place update. When omitted, the address is derived from the zone, type, name and a hash of `content`, so changing `content` recreates the record. |
+
+## Upgrading from 1.x
+
+1. Use Terraform 1.8+, or OpenTofu 1.11.12+ / 1.12.4+. Cross-type `moved` blocks
+   need them; older OpenTofu releases pass the wrong source provider address to the
+   provider and the move fails with "Unable to Move Resource State"
+   ([opentofu/opentofu#4352](https://github.com/opentofu/opentofu/issues/4352)).
+2. Run module 1.x with Cloudflare provider `4.52.5` and apply once, as the
+   [Cloudflare v5 migration guide](https://github.com/cloudflare/terraform-provider-cloudflare/blob/main/docs/guides/version-5-migration.md) requires.
+3. Upgrade to module 2.x. Its `moved` block carries every record from
+   `cloudflare_record` to `cloudflare_dns_record`. Records show as moves with no
+   destroys. Zones managed with `create: true` may show in-place updates of
+   computed attributes.
+4. Adding `key` to an existing record changes its state address, so the record is
+   recreated unless you add a `moved` block from the old address to the new one.
+   Find the old address with `tofu state list`:
+
+   ```console
+   $ tofu state list | grep dns_records
+   module.cloudflare_dns.cloudflare_dns_record.dns_records["some-example-domain._cname_www_f97958b83ec49ba83df"]
+   ```
+
+   Then add the block next to the module call:
+
+   ```terraform
+   moved {
+     from = module.cloudflare_dns.cloudflare_dns_record.dns_records["some-example-domain._cname_www_f97958b83ec49ba83df"]
+     to   = module.cloudflare_dns.cloudflare_dns_record.dns_records["some-example-domain.com/CNAME/www"]
+   }
+   ```
+
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
 |------|---------|
-| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.2.0 |
-| <a name="requirement_cloudflare"></a> [cloudflare](#requirement\_cloudflare) | >= 4.0, < 5.0 |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.8.0 |
+| <a name="requirement_cloudflare"></a> [cloudflare](#requirement\_cloudflare) | >= 5.30.0, < 6.0 |
 
 ## Providers
 
 | Name | Version |
 |------|---------|
-| <a name="provider_cloudflare"></a> [cloudflare](#provider\_cloudflare) | >= 4.0, < 5.0 |
+| <a name="provider_cloudflare"></a> [cloudflare](#provider\_cloudflare) | >= 5.30.0, < 6.0 |
 
 ## Modules
 
@@ -85,7 +128,7 @@ No modules.
 
 | Name | Type |
 |------|------|
-| [cloudflare_record.dns_records](https://registry.terraform.io/providers/cloudflare/cloudflare/latest/docs/resources/record) | resource |
+| [cloudflare_dns_record.dns_records](https://registry.terraform.io/providers/cloudflare/cloudflare/latest/docs/resources/dns_record) | resource |
 | [cloudflare_zone.created_zones](https://registry.terraform.io/providers/cloudflare/cloudflare/latest/docs/resources/zone) | resource |
 | [cloudflare_accounts.current](https://registry.terraform.io/providers/cloudflare/cloudflare/latest/docs/data-sources/accounts) | data source |
 | [cloudflare_zone.existing_zones](https://registry.terraform.io/providers/cloudflare/cloudflare/latest/docs/data-sources/zone) | data source |

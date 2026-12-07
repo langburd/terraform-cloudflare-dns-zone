@@ -10,5 +10,5 @@ output "created_zones" {
 
 output "dns_records" {
   description = "Cloudflare DNS records."
-  value       = cloudflare_record.dns_records
+  value       = cloudflare_dns_record.dns_records
 }

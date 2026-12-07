@@ -1,6 +1,5 @@
 module "cloudflare_dns" {
-  source  = "langburd/dns-zone/cloudflare"
-  version = "~> 1.0"
+  source = "../../"
 
   zones_file = "./zones.yaml"
 }
