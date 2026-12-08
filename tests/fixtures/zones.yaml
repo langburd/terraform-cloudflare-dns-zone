@@ -1,0 +1,49 @@
+---
+dns_zones:
+  - name: example.com
+    records:
+      A:
+        # Keyed records: one per record name form.
+        - name: '@'
+          key: at
+          content: 192.0.2.1
+        - name: ''
+          key: empty
+          content: 192.0.2.2
+        - name: www
+          key: relative
+          content: 192.0.2.3
+        - name: WWW.
+          key: upper-trailing-dot
+          content: 192.0.2.4
+        - name: example.com
+          key: zone-name
+          content: 192.0.2.5
+        - name: example.com.
+          key: zone-name-trailing-dot
+          content: 192.0.2.6
+        - name: mail.example.com
+          key: qualified
+          content: 192.0.2.7
+        - name: notexample.com
+          key: zone-suffix-without-dot
+          content: 192.0.2.8
+        - name: a.b
+          key: multi-label
+          content: 192.0.2.9
+        - name: '*'
+          key: wildcard
+          content: 192.0.2.10
+        # Unkeyed records keep the 1.x key.
+        - name: ftp
+          content: 192.0.2.20
+        - name: a-very-long-record-name-here
+          content: 192.0.2.21
+      TXT:
+        - name: '@'
+          content: v=spf1 -all
+  - name: some-example-domain.com
+    records:
+      CNAME:
+        - name: www
+          content: some-example-domain.com
