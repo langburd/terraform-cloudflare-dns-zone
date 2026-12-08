@@ -88,9 +88,21 @@ dns_zones:
    `cloudflare_record` to `cloudflare_dns_record`. Records show as moves with no
    destroys. Zones managed with `create: true` may show in-place updates of
    computed attributes.
-4. Adding `key` to an existing record changes its state address, so the record is
+4. The `dns_records`, `created_zones` and `existing_zones` outputs now return
+   provider v5 objects. Callers that read them need these changes:
+
+   | 1.x attribute | 2.x attribute |
+   |---------------|---------------|
+   | `dns_records["<key>"].hostname` | `dns_records["<key>"].name` |
+   | `dns_records["<key>"].name` (relative) | `dns_records["<key>"].name` (fully qualified) |
+   | `dns_records["<key>"].value` | `dns_records["<key>"].content` |
+   | `created_zones["<zone>"].zone` | `created_zones["<zone>"].name` |
+   | `created_zones["<zone>"].account_id` | `created_zones["<zone>"].account.id` |
+   | `existing_zones["<zone>"].account_id` | `existing_zones["<zone>"].account.id` |
+
+5. Adding `key` to an existing record changes its state address, so the record is
    recreated unless you add a `moved` block from the old address to the new one.
-   Find the old address with `tofu state list`:
+   Find the old address with `terraform state list` (or `tofu state list`):
 
    ```console
    $ tofu state list | grep dns_records
@@ -157,6 +169,8 @@ No modules.
 ## Contributing
 
 Contributions are welcome! This project uses pre-commit hooks to ensure code quality. Please make sure to install and run pre-commit before submitting any changes.
+
+The tests in `tests/` run against a mocked Cloudflare provider and need no credentials: `terraform test` (or `tofu test`).
 
 ## License
 
