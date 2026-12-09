@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.0.0](https://github.com/langburd/terraform-cloudflare-dns-zone/compare/v1.3.0...v2.0.0) (2026-12-09)
+
+### ⚠ BREAKING CHANGES
+
+* export only non-deprecated zone fields
+* requires Cloudflare provider >= 5.30.0 and Terraform
+  >= 1.8 or OpenTofu >= 1.11.12 / 1.12.4. Apply module 1.x with provider
+  4.52.5 once before upgrading; see "Upgrading from 1.x" in the README.
+
+### Features
+
+* export only non-deprecated zone fields ([475a1b8](https://github.com/langburd/terraform-cloudflare-dns-zone/commit/475a1b864622c6272a10838bed6432dec8b8a65f))
+* support Cloudflare provider v5 and stable record keys ([2037c06](https://github.com/langburd/terraform-cloudflare-dns-zone/commit/2037c06d03e75be809364337d957e9a5a663f2b3))
+
 ## 1.3.0 (2026-10-23)
 
 * feat: pass the proxied record attribute to Cloudflare ([a08cbca](https://github.com/langburd/terraform-cloudflare-dns-zone/commit/a08cbca))
