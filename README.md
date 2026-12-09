@@ -88,8 +88,11 @@ dns_zones:
    `cloudflare_record` to `cloudflare_dns_record`. Records show as moves with no
    destroys. Zones managed with `create: true` may show in-place updates of
    computed attributes.
-4. The `dns_records`, `created_zones` and `existing_zones` outputs now return
-   provider v5 objects. Callers that read them need these changes:
+4. The outputs change shape. `dns_records` returns provider v5 record objects.
+   `created_zones` and `existing_zones` return only `id`, `name`, `status`,
+   `type`, `paused`, `account_id` and `name_servers` for each zone; the
+   provider's deprecated zone attributes are left out, so passing these outputs
+   on raises no deprecation warnings. Callers that read them need these changes:
 
    | 1.x attribute | 2.x attribute |
    |---------------|---------------|
@@ -97,8 +100,7 @@ dns_zones:
    | `dns_records["<key>"].name` (relative) | `dns_records["<key>"].name` (fully qualified) |
    | `dns_records["<key>"].value` | `dns_records["<key>"].content` |
    | `created_zones["<zone>"].zone` | `created_zones["<zone>"].name` |
-   | `created_zones["<zone>"].account_id` | `created_zones["<zone>"].account.id` |
-   | `existing_zones["<zone>"].account_id` | `existing_zones["<zone>"].account.id` |
+   | Other zone attributes | Not exported |
 
 5. Adding `key` to an existing record changes its state address, so the record is
    recreated unless you add a `moved` block from the old address to the new one.
@@ -155,9 +157,9 @@ No modules.
 
 | Name | Description |
 |------|-------------|
-| <a name="output_created_zones"></a> [created\_zones](#output\_created\_zones) | Cloudflare DNS zones. |
+| <a name="output_created_zones"></a> [created\_zones](#output\_created\_zones) | Cloudflare DNS zones created by the module, by name: id, name, status, type, paused, account\_id and name\_servers. |
 | <a name="output_dns_records"></a> [dns\_records](#output\_dns\_records) | Cloudflare DNS records. |
-| <a name="output_existing_zones"></a> [existing\_zones](#output\_existing\_zones) | Cloudflare DNS zones. |
+| <a name="output_existing_zones"></a> [existing\_zones](#output\_existing\_zones) | Existing Cloudflare DNS zones, by name: id, name, status, type, paused, account\_id and name\_servers. |
 <!-- END_TF_DOCS -->
 
 ## Notes
