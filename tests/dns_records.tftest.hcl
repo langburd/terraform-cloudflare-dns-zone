@@ -29,6 +29,17 @@ run "record_keys" {
   }
 }
 
+run "zone_outputs" {
+  command = plan
+
+  assert {
+    condition = toset(keys(output.existing_zones["example.com"])) == toset([
+      "id", "name", "status", "type", "paused", "account_id", "name_servers",
+    ])
+    error_message = "existing_zones fields changed: ${jsonencode(sort(keys(output.existing_zones["example.com"])))}"
+  }
+}
+
 run "record_names" {
   command = plan
 
